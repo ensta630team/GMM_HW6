@@ -1,0 +1,11 @@
+#Core libraries for analysis and data manipulation
+pandas
+numpy
+scipy
+statsmodels
+
+#Library for GMM and IV estimation
+linearmodels
+
+#Libraries for plotting
+matplotlib

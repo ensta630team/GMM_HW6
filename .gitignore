@@ -1,0 +1,21 @@
+#Python
+pycache/
+*.py[cod]
+*$py.class
+
+#Jupyter Notebooks
+.ipynb_checkpoints/
+
+#Virtual Environments
+venv/
+.venv/
+env/
+.env/
+
+#IDE specific
+.vscode/
+.idea/
+
+#OS specific
+.DS_Store
+Thumbs.db
