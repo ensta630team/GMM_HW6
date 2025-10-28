@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt 
 import matplotlib.dates as mdates
-import statsmodels.api as sm  # <--- Importaste sm como 'sm' no 'smb'
+import statsmodels.api as sm 
 import shutil
 import os
 from matplotlib.ticker import PercentFormatter
@@ -87,7 +87,6 @@ def plot_seasonal(data, seasonal, deseasonalized, fig, axes):
     Grafica la serie original y su componente estacional.
     """
     
-    # --- MODIFICACIONES DE FUENTE (Títulos) ---
     axes[0].plot(data['IMACEC'], color='darkgreen', label='IMACEC Original')
     axes[0].set_title('IMACEC Original', fontsize=FONT_SIZES.get('title', 16))
     # axes[0].legend(fontsize=FONT_SIZES.get('legend', 12)) # <--- (Opcional)
@@ -109,8 +108,6 @@ def plot_seasonal(data, seasonal, deseasonalized, fig, axes):
     for ax in axes:
         ax.xaxis.set_major_locator(locator)
         ax.xaxis.set_major_formatter(formatter)
-        # --- MODIFICACIONES DE FUENTE (Labels) ---
-        # El decorador ya debería hacer esto, pero ponerlo aquí es más explícito
         ax.set_ylabel('IMACEC ($y_t$)', fontsize=FONT_SIZES.get('label', 14)) 
 
     fig.autofmt_xdate(rotation=30, ha='right')
@@ -136,16 +133,13 @@ def plot_brecha_inflacion(data_proc, fig, axes):
     axes[0].set_ylabel(r'Desvío \% del Potencial', fontsize=FONT_SIZES.get('label', 14))
     axes[0].axhline(0, color='grey', linestyle='--', linewidth=0.8) # Línea en cero
     axes[0].grid(True, alpha=0.3)
-    # axes[0].legend(fontsize=FONT_SIZES.get('legend', 12)) # Opcional si solo hay una línea
 
     # --- Plot 2: Inflación ---
     axes[1].plot(data_proc['inflacion'], color='darkred', label=r'Inflación Interanual ($\pi_t$)')
     axes[1].set_title(r'Inflación Interanual ($\pi$)', fontsize=FONT_SIZES.get('title', 16))
     axes[1].set_ylabel(r'Variación % Anual IPC', fontsize=FONT_SIZES.get('label', 14))
     axes[1].grid(True, alpha=0.3)
-    # axes[1].legend(fontsize=FONT_SIZES.get('legend', 12)) # Opcional si solo hay una línea
 
-    # --- Formato de Fecha (para ambos subplots) ---
     locator = mdates.AutoDateLocator(minticks=5, maxticks=10)
     formatter = mdates.AutoDateFormatter(locator) # Usar AutoDateFormatter para formato estándar
     
@@ -177,8 +171,6 @@ def plot_instrument_relevance(relevance_results, fig, axes):
     if len(axes) < 2:
         raise ValueError("Esta función requiere al menos dos ejes (subplots).")
 
-    # Extraer el número de rezagos (k) del índice para el eje X
-    # El índice debe tener el formato 'Lags 1-k', se toma el último número.
     try:
         numerical_lags = relevance_results.index.str.split('-').str[-1].astype(int)
     except AttributeError:
@@ -205,7 +197,7 @@ def plot_instrument_relevance(relevance_results, fig, axes):
     ax0.set_xticks(numerical_lags)
     ax0.legend(fontsize=FONT_SIZES.get('legend', 12))
     ax0.grid(True, alpha=0.3)
-    # Los ticks se configuran por el decorador, pero se pueden forzar explícitamente
+
     locator = mdates.AutoDateLocator(minticks=6, maxticks=10)
     ax0.xaxis.set_major_locator(locator)
     
@@ -243,16 +235,13 @@ def plot_cusum(model_resid, times, title, fig, ax):
     n = len(rec_resid)
     conf = 1.946 * np.sqrt(np.arange(1, n+1))
     
-    # NUEVO: Rellenar el área de confianza
     ax.fill_between(times, conf, -conf, color='red', alpha=0.1, label=r'Banda de 95\%')
 
-    # Ajustar ax.plot para usar times como x-axis
     ax.plot(times, rec_resid, color='darkblue', label='CUSUM de Residuos')
 
     ax.plot(times, conf, color='darkred', linestyle='--')
     ax.plot(times,-conf, color='darkred', linestyle='--', label=r'Límite inferior (95\%)')
     
-    # --- MODIFICACIONES DE FUENTE ---
     ax.set_title(f'Test CUSUM \n {title}', fontsize=FONT_SIZES.get('title', 16))
     ax.set_xlabel('Observaciones', fontsize=FONT_SIZES.get('label', 14))
     ax.set_ylabel('CUSUM acumulado', fontsize=FONT_SIZES.get('label', 14))
@@ -379,33 +368,24 @@ def format_ar_criteria_table(df_criterios, best_criterion):
     
     df = df_criterios.copy()
     
-    # 1. Verificar si la columna existe
     if best_criterion not in df.columns:
         raise ValueError(f"El criterio '{best_criterion}' no se encuentra en las columnas del DataFrame. Columnas disponibles: {list(df.columns)}")
 
-    # 2. Encontrar el índice del valor mínimo para el criterio seleccionado
     min_index = df[best_criterion].idxmin()
 
-    # 3. Identificar columnas de criterios (ignorando si hay columnas de texto/índice)
     criteria_cols = [col for col in df.columns if df[col].dtype in [np.float64, np.float32]]
     
-    # 4. Función para formatear y marcar
     def format_and_mark(col):
-        # Formatear la columna a 4 decimales
         formatted_col = col.map(lambda x: f"{x:.4f}")
         
-        # Si esta es la columna del criterio seleccionado, añadir el marcador al valor mínimo
         if col.name == best_criterion:
-            # Encuentra la posición del valor mínimo y le añade el marcador
             formatted_col.loc[min_index] += ' *'
         
         return formatted_col
 
-    # 5. Aplicar el formato y la marca a todas las columnas de criterios
     for col_name in criteria_cols:
         df[col_name] = format_and_mark(df[col_name])
             
-    # 6. Retornar en formato Markdown
     return df.to_markdown()
 
 
@@ -432,19 +412,16 @@ def plot_gmm_fit(time_index, Y, Y_hat_gmm, fig=None, ax=None, colors=None, fonts
         - save_path: (str) Ruta para guardar la imagen.
     """
     
-    # 1. --- Configuración de Figura y Ejes ---
     if fig is None and ax is None:
         figsize = kwargs.get('figsize', (12, 6))
         fig, ax = plt.subplots(figsize=figsize)
 
-    # 2. --- Configuración de Estilos (Colores y Fuentes) ---
     if colors is None:
         colors = ['darkblue', 'darkred', 'black']
     
     if fontsize is None:
         fontsize = 12
 
-    # 3. --- Extracción de Parámetros de Kwargs ---
     title = kwargs.get('title', 'Inflación Mensual: Real vs. Estimada por GMM')
     xlabel = kwargs.get('xlabel', 'Fecha')
     ylabel = kwargs.get('ylabel', 'Tasa de Inflación Mensual')
@@ -452,33 +429,21 @@ def plot_gmm_fit(time_index, Y, Y_hat_gmm, fig=None, ax=None, colors=None, fonts
     meta_value = kwargs.get('meta_value', 0.0025)
     save_path = kwargs.get('save_path', None)
     
-    # 4. --- Lógica del Gráfico ---
-    
-    # Graficar la serie real
     ax.plot(time_index, Y, label=labels[0], color=colors[0], linewidth=1.5)
 
-    # Graficar la serie estimada
     ax.plot(time_index, Y_hat_gmm, label=labels[1], color=colors[1], linestyle='--', linewidth=1.5)
 
-    # Línea de la meta
     meta_label = f'{labels[2]} ({meta_value*100:.2f}% mensual)'
     ax.axhline(y=meta_value, color=colors[2], linestyle=':', linewidth=1.5, label=meta_label)
 
-    # 5. --- Formato y Estilo Final ---
     ax.set_title(title, fontsize=fontsize * 1.3) # Título un poco más grande
     ax.set_xlabel(xlabel, fontsize=fontsize)
     ax.set_ylabel(ylabel, fontsize=fontsize)
     ax.legend(fontsize=fontsize * 0.9) # Leyenda un poco más pequeña
     ax.grid(True, linestyle=':', alpha=0.6)
 
-    # Formato de porcentaje en el eje Y
     if kwargs.get('use_percent_formatter', True):
         ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=2))
-
-    # 6. --- Guardar Figura ---
-    if save_path:
-        fig.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"Gráfico guardado en: {save_path}")
 
     return fig, ax
 
@@ -505,23 +470,19 @@ def plot_cusum_graphic(cusum_stat, banda_superior, banda_inferior,
         - legend_label_stat: (str) Etiqueta para la estadística CUSUM.
         - legend_label_bands: (str) Etiqueta para las bandas de confianza.
     """
-    # 1. --- Configuración de Figura y Ejes ---
     if fig is None or ax is None:
         figsize = kwargs.get('figsize', (10, 6))
         fig, ax = plt.subplots(figsize=figsize)
 
-    # 2. --- Configuración de Estilos ---
     if colors is None:
         colors = ['darkblue', 'darkred'] # Azul para estadística, Naranja para bandas
 
-    # 3. --- Eje de Tiempo ---
     T = len(cusum_stat)
     time_index = kwargs.get('time_index', np.arange(T)) # Usa números si no se provee índice
     if len(time_index) != T:
         print("Warning: time_index length doesn't match cusum_stat length. Using numerical index.")
         time_index = np.arange(T)
 
-    # 4. --- Lógica del Gráfico ---
     legend_label_stat = kwargs.get('legend_label_stat', 'Estadístico CUSUM')
     legend_label_bands = kwargs.get('legend_label_bands', 'Bandas 95\%')
 
@@ -530,7 +491,6 @@ def plot_cusum_graphic(cusum_stat, banda_superior, banda_inferior,
     ax.plot(time_index, banda_inferior, color=colors[1], linestyle='--')
     ax.axhline(y=0, color='gray', linewidth=0.5)
 
-    # 5. --- Formato y Estilo Final (Usando FONT_SIZES importado) ---
     title = kwargs.get('title', 'Test CUSUM \n(Estabilidad de Coeficientes)')
     xlabel = kwargs.get('xlabel', 'Observaciones (Tiempo)')
     ylabel = kwargs.get('ylabel', 'CUSUM')
@@ -542,15 +502,81 @@ def plot_cusum_graphic(cusum_stat, banda_superior, banda_inferior,
     ax.grid(True, alpha=0.5)
     ax.tick_params(axis='both', which='major', labelsize=FONT_SIZES.get('tick', 12))
 
-    # 6. --- Guardar Figura (Usando save_figure importado) ---
-    save_path = kwargs.get('save_path', None)
-    if save_path:
-        save_figure(fig, save_path) # Llama a la función importada
-
     return fig, ax
 
 
 @requires_latex_config # Decorador importado de plot.py
+def plot_cusum_sq_graphic(cusum_sq_stat, banda_superior_sq, banda_inferior_sq,
+                          fig=None, ax=None, colors=None, **kwargs):
+    """
+    Grafica los resultados pre-calculados del test CUSUM Cuadrático, usando FONT_SIZES de plot.py.
+
+    Argumentos:
+    - cusum_sq_stat: (np.array) Vector de la estadística CUSUM-sq acumulada.
+    - banda_superior_sq: (np.array) Vector de la banda de confianza superior.
+    - banda_inferior_sq: (np.array) Vector de la banda de confianza inferior.
+    - fig, ax: Figura y ejes de Matplotlib (opcional).
+    - colors: Lista de colores [estadística, bandas, media] (opcional).
+    - **kwargs: Argumentos adicionales como:
+        - figsize: (tupla) Tamaño de la figura, ej. (10, 6).
+        - title: (str) Título del gráfico.
+        - xlabel: (str) Etiqueta del eje X.
+        - ylabel: (str) Etiqueta del eje Y.
+        - save_path: (str) Ruta para guardar la imagen (usa save_figure de plot.py).
+        - time_index: (pd.Index o np.array) Índice de tiempo/numérico para el eje X.
+        - plot_mean_line: (bool) Si es True, grafica la línea de media esperada (requiere 'linea_media' en kwargs).
+        - linea_media: (np.array) Vector de la línea media esperada (necesario si plot_mean_line=True).
+        - legend_label_stat: (str) Etiqueta para la estadística CUSUM-sq.
+        - legend_label_bands: (str) Etiqueta para las bandas de confianza.
+        - legend_label_mean: (str) Etiqueta para la línea media.
+    """
+    if fig is None or ax is None:
+        figsize = kwargs.get('figsize', (10, 6))
+        fig, ax = plt.subplots(figsize=figsize)
+
+    if colors is None:
+        colors = ['darkblue', 'darkred', 'darkgreen'] # Azul stat, Naranja bandas, Gris media
+
+    T = len(cusum_sq_stat)
+    time_index = kwargs.get('time_index', np.arange(T)) # Usa números si no se provee índice
+    if len(time_index) != T:
+        print("Warning: time_index length doesn't match cusum_sq_stat length. Using numerical index.")
+        time_index = np.arange(T)
+
+    legend_label_stat = kwargs.get('legend_label_stat', 'Estadístico CUSUM-sq')
+    legend_label_bands = kwargs.get('legend_label_bands', 'Bandas 95%')
+    legend_label_mean = kwargs.get('legend_label_mean', 'Media Esperada')
+
+    ax.plot(time_index, cusum_sq_stat, label=legend_label_stat, color=colors[0], linewidth=1.5)
+    ax.plot(time_index, banda_superior_sq, color=colors[1], linestyle='--', label=legend_label_bands)
+    ax.plot(time_index, banda_inferior_sq, color=colors[1], linestyle='--')
+
+    if kwargs.get('plot_mean_line', False):
+        linea_media = kwargs.get('linea_media')
+        if linea_media is not None and len(linea_media) == T:
+             ax.plot(time_index, linea_media, color=colors[2], linestyle=':', label=legend_label_mean)
+        else:
+             print("Warning: 'linea_media' not provided or incorrect length for plot_mean_line=True.")
+
+
+    title = kwargs.get('title', 'Test CUSUM Cuadrático \n(Estabilidad de Varianza)')
+    xlabel = kwargs.get('xlabel', 'Observaciones (Tiempo)')
+    ylabel = kwargs.get('ylabel', 'CUSUM de Cuadrados')
+
+    ax.set_title(title, fontsize=FONT_SIZES.get('title', 16))
+    ax.set_xlabel(xlabel, fontsize=FONT_SIZES.get('label', 14))
+    ax.set_ylabel(ylabel, fontsize=FONT_SIZES.get('label', 14))
+    ax.legend(fontsize=FONT_SIZES.get('legend', 12))
+    ax.grid(True, alpha=0.5)
+    ax.tick_params(axis='both', which='major', labelsize=FONT_SIZES.get('tick', 12))
+
+    save_path = kwargs.get('save_path', None)
+    if save_path:
+        save_figure(fig, save_path)
+
+    return fig, ax
+
+@requires_latex_config 
 def plot_cusum_sq_graphic(cusum_sq_stat, banda_superior_sq, banda_inferior_sq,
                           fig=None, ax=None, colors=None, **kwargs):
     """
@@ -608,7 +634,6 @@ def plot_cusum_sq_graphic(cusum_sq_stat, banda_superior_sq, banda_inferior_sq,
              print("Warning: 'linea_media' not provided or incorrect length for plot_mean_line=True.")
 
 
-    # 5. --- Formato y Estilo Final (Usando FONT_SIZES importado) ---
     title = kwargs.get('title', 'Test CUSUM Cuadrático \n(Estabilidad de Varianza)')
     xlabel = kwargs.get('xlabel', 'Observaciones (Tiempo)')
     ylabel = kwargs.get('ylabel', 'CUSUM de Cuadrados')
@@ -620,9 +645,59 @@ def plot_cusum_sq_graphic(cusum_sq_stat, banda_superior_sq, banda_inferior_sq,
     ax.grid(True, alpha=0.5)
     ax.tick_params(axis='both', which='major', labelsize=FONT_SIZES.get('tick', 12))
 
-    # 6. --- Guardar Figura (Usando save_figure importado) ---
     save_path = kwargs.get('save_path', None)
     if save_path:
-        save_figure(fig, save_path) # Llama a la función importada
+        save_figure(fig, save_path)
 
+    return fig, ax
+
+
+@requires_latex_config 
+def plot_phillips_enfoque2_fit(reales, predicciones, 
+                               fig=None, ax=None, colors=None, **kwargs):
+    """
+    Grafica la Serie de Inflación Real vs. Predicha del Enfoque 2, 
+    usando FONT_SIZES estándar.
+
+    Argumentos:
+    - reales: (np.array) Serie de inflación real (ordenada cronológicamente).
+    - predicciones: (np.array) Serie de inflación predicha (ordenada cronológicamente).
+    - fig, ax: Figura y ejes de Matplotlib. Se espera un solo 'ax'.
+    - colors: Lista de colores [real, predicha] (opcional).
+    - **kwargs: Argumentos adicionales como:
+        - figsize: (tupla) Tamaño de la figura, ej. (10, 6).
+        - title: (str) Título del gráfico.
+        - xlabel: (str) Etiqueta del eje X.
+        - ylabel: (str) Etiqueta del eje Y.
+        - save_path: (str) Ruta para guardar la imagen (usa save_figure).
+        - save_dpi: (int) DPI para guardar (default 1000 del script original).
+        - save_format: (str) Formato para guardar (default 'jpg' del script original).
+    """
+    
+
+    if fig is None or ax is None:
+        print("Advertencia: Se recomienda crear fig y ax antes de llamar a la función.")
+        figsize = kwargs.get('figsize', (10, 6))
+        fig, ax = plt.subplots(figsize=figsize)
+
+
+    if colors is None:
+        colors = ['darkblue', 'darkred']
+
+
+    ax.plot(reales, label="Serie Inflación Real", color=colors[0], linewidth=1.5)
+    ax.plot(predicciones, label="Serie Inflación Predicha", color=colors[1], linestyle='--', linewidth=1.2)
+
+    title = kwargs.get('title', 'Serie de Inflación Real y Predicha (Enfoque 2)')
+    xlabel = kwargs.get('xlabel', 'Periodos')
+    ylabel = kwargs.get('ylabel', 'Inflación')
+    
+    ax.set_title(title, fontsize=FONT_SIZES.get('title', 16))
+    ax.set_xlabel(xlabel, fontsize=FONT_SIZES.get('label', 14))
+    ax.set_ylabel(ylabel, fontsize=FONT_SIZES.get('label', 14))
+    ax.legend(fontsize=FONT_SIZES.get('legend', 12))
+    ax.grid(True, alpha=0.3)
+    ax.tick_params(axis='both', which='major', labelsize=FONT_SIZES.get('tick', 12))
+
+    fig.tight_layout()
     return fig, ax
